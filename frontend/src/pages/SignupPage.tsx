@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { 
-  GraduationCap, ShieldCheck, BookOpenCheck, ArrowLeft, 
+  GraduationCap, BookOpenCheck, ArrowLeft, 
   Mail, Lock, Clock, CheckCircle2, User, Eye, EyeOff, Building
 } from "lucide-react";
 import authService from "../services/auth.service";
@@ -27,22 +27,12 @@ const roleConfig: Record<string, { label: string; icon: React.ElementType; gradi
       "Coordinate with substitutes easily",
     ],
   },
-  admin: {
-    label: "Admin",
-    icon: ShieldCheck,
-    gradient: "from-primary via-accent to-orange-600",
-    benefits: [
-      "Create & publish timetables",
-      "Manage users, rooms & subjects",
-      "Generate reports & analytics",
-    ],
-  },
 };
 
 const SignupPage = () => {
   const { role: urlRole } = useParams<{ role: string }>();
   const navigate = useNavigate();
-  const [selectedRole, setSelectedRole] = useState<string>(urlRole || "student");
+  const [selectedRole, setSelectedRole] = useState<string>(urlRole === "teacher" ? "teacher" : "student");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -58,8 +48,7 @@ const SignupPage = () => {
   const config = roleConfig[selectedRole] || roleConfig.student;
   const Icon = config.icon;
 
-  // Student usernames must start with "st", teacher with "te" - admin has no
-  // required prefix. Backend enforces the same rule; this just gives
+  // Student usernames must start with "st", teacher with "te". Backend enforces the same rule; this just gives
   // immediate feedback instead of a round-trip.
   const requiredPrefix = selectedRole === "student" ? "st" : selectedRole === "teacher" ? "te" : null;
 
@@ -104,9 +93,7 @@ const SignupPage = () => {
         localStorage.setItem("token", result.token);
         localStorage.setItem("user", JSON.stringify(result.user));
         
-        if (selectedRole === "admin") {
-          navigate("/admin/dashboard");
-        } else if (selectedRole === "teacher") {
+        if (selectedRole === "teacher") {
           navigate("/teacher/dashboard");
         } else {
           navigate("/student/dashboard");
@@ -214,17 +201,6 @@ const SignupPage = () => {
             >
               <BookOpenCheck className="w-4 h-4" />
               Teacher
-            </button>
-            <button
-              onClick={() => handleRoleChange("admin")}
-              className={`flex-1 flex items-center justify-center gap-2 py-2.5 rounded-md text-sm font-medium transition-all ${
-                selectedRole === "admin"
-                  ? "bg-primary text-primary-foreground shadow-sm"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              <ShieldCheck className="w-4 h-4" />
-              Admin
             </button>
           </div>
 

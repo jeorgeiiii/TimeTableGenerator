@@ -207,13 +207,15 @@ const LoginPage = () => {
               >
                 {loading ? "Logging in..." : "Log in"}
               </button>
-              <button
-                type="button"
-                onClick={() => navigate(`/signup/${role}`)}
-                className="flex-1 py-3 rounded-lg border border-border bg-card text-foreground font-semibold text-sm hover:bg-muted transition-all"
-              >
-                Sign up
-              </button>
+              {role !== "admin" && (
+                <button
+                  type="button"
+                  onClick={() => navigate(`/signup/${role}`)}
+                  className="flex-1 py-3 rounded-lg border border-border bg-card text-foreground font-semibold text-sm hover:bg-muted transition-all"
+                >
+                  Sign up
+                </button>
+              )}
             </div>
           </form>
 

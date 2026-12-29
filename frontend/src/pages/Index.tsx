@@ -26,7 +26,7 @@ const Index = () => {
       label: "Admin",
       icon: ShieldCheck,
       loginPath: "/login/admin",
-      signupPath: "/signup/admin",
+      signupPath: null,
       description: "Full control over timetables, users, rooms and settings",
       gradient: "from-primary to-accent",
     },
@@ -235,13 +235,15 @@ const Index = () => {
                   <LogIn className="w-4 h-4" />
                   Login
                 </button>
-                <button
-                  onClick={() => navigate(role.signupPath)}
-                  className="flex-1 py-2.5 rounded-lg bg-gradient-to-r from-primary to-accent text-primary-foreground hover:brightness-110 transition-all text-sm font-medium flex items-center justify-center gap-2 shadow-md"
-                >
-                  <UserPlus className="w-4 h-4" />
-                  Sign Up
-                </button>
+                {role.signupPath && (
+                  <button
+                    onClick={() => navigate(role.signupPath)}
+                    className="flex-1 py-2.5 rounded-lg bg-gradient-to-r from-primary to-accent text-primary-foreground hover:brightness-110 transition-all text-sm font-medium flex items-center justify-center gap-2 shadow-md"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    Sign Up
+                  </button>
+                )}
               </div>
             </div>
           ))}

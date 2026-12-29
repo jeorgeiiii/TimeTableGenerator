@@ -1027,6 +1027,7 @@ class LoginRequest(BaseModel):
 # (so new accounts always comply) and login (so a login only ever succeeds
 # when the prefix, the account's real role, and the credentials all agree).
 ROLE_USERNAME_PREFIXES = {"student": "st", "teacher": "te"}
+PUBLIC_SIGNUP_ROLES = ("student", "teacher")
 
 def check_username_prefix(username: str, role: str):
     prefix = ROLE_USERNAME_PREFIXES.get(role)
@@ -1197,6 +1198,9 @@ async def login(request: LoginRequest):
 
 @app.post("/api/auth/signup")
 async def signup(request: SignupRequest):
+    # Public signup must never hand out admin access.
+    if request.role not in PUBLIC_SIGNUP_ROLES:
+        raise HTTPException(status_code=403, detail="Admin accounts cannot be created through signup.")
     conn = get_db()
     try:
         cursor = conn.cursor()
