@@ -219,13 +219,6 @@ const LoginPage = () => {
             </div>
           </form>
 
-          {/* Demo credentials hint */}
-          <div className="mt-8 bg-muted/50 border border-border rounded-lg p-4 text-xs space-y-1">
-            <p className="font-semibold">Demo Credentials:</p>
-            <p>Admin: admin / admin123</p>
-            <p>Teacher: teacher / teacher123</p>
-            <p>Student: student / student123</p>
-          </div>
 
           <div className="text-center mt-6">
             <a href="#" className="text-primary text-sm hover:underline">Forgot your password?</a>
@@ -256,13 +249,6 @@ const LoginPage = () => {
             <span className="text-primary cursor-pointer hover:underline">Privacy Policy</span>
           </p>
           
-          {/* Demo credentials hint */}
-          <div className="mt-4 p-3 bg-muted/20 rounded-lg text-center text-xs text-muted-foreground">
-            <p className="font-semibold">Demo Credentials:</p>
-            <p>Admin: admin / admin123</p>
-            <p>Teacher: teacher / teacher123</p>
-            <p>Student: student / student123</p>
-          </div>
         </div>
       </div>
     </div>

@@ -11,6 +11,7 @@ import os
 import secrets
 import sqlite3
 import hashlib
+import hmac
 from datetime import datetime, timedelta
 import jwt
 import uvicorn
@@ -28,6 +29,9 @@ from test_teachers_data import build_test_teacher_rows
 DB_PATH = "sgsits_timetable.db"
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)  # set SECRET_KEY on the server; random per start if missing
 ALGORITHM = "HS256"
+# Password for the built-in "admin" account. Set it on the server only, never in
+# the code or database. If it is missing, that account cannot log in.
+ADMIN_PASSWORD = os.getenv("ADMIN_PASSWORD") or None
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]
 TIME_SLOTS = [
@@ -793,7 +797,7 @@ def _insert_sample_data(cursor):
 
     print("📝 Inserting sample data...")
 
-    admin_pw   = hashlib.sha256("admin123".encode()).hexdigest()
+    admin_pw   = "!"  # not used: admin logs in with ADMIN_PASSWORD
     teacher_pw = hashlib.sha256("teacher123".encode()).hexdigest()
     student_pw = hashlib.sha256("student123".encode()).hexdigest()
 
@@ -969,6 +973,8 @@ def _insert_sample_data(cursor):
 async def lifespan(app: FastAPI):
     print("🚀 Starting SGSITS Timetable API v4.0...")
     init_db()
+    if ADMIN_PASSWORD is None:
+        print("⚠ ADMIN_PASSWORD is not set - admin login is disabled")
     yield
     print("👋 Shutting down...")
 
@@ -989,6 +995,12 @@ security = HTTPBearer()
 # ============================================================
 def hash_password(p: str) -> str:
     return hashlib.sha256(p.encode()).hexdigest()
+
+def check_user_password(user, password: str) -> bool:
+    if user["username"] == "admin":
+        return ADMIN_PASSWORD is not None and hmac.compare_digest(
+            password.encode(), ADMIN_PASSWORD.encode())
+    return user["password_hash"] == hash_password(password)
 
 def create_token(user_id: int, username: str, role: str) -> str:
     return jwt.encode(
@@ -1181,7 +1193,7 @@ async def login(request: LoginRequest):
             "SELECT * FROM users WHERE (username=? OR email=?) AND is_active=1",
             (request.username, request.username))
         user = cursor.fetchone()
-        if not user or user["password_hash"] != hash_password(request.password):
+        if not user or not check_user_password(user, request.password):
             raise HTTPException(status_code=401, detail="Invalid credentials")
         if request.role and request.role != user["role"]:
             raise HTTPException(
@@ -3477,7 +3489,7 @@ if __name__ == "__main__":
     print("📚 API Docs: http://localhost:8000/docs")
     print("=" * 60)
     print("🔐 Credentials:")
-    print("   Admin   : admin   / admin123")
+    print("   Admin   : admin   / (ADMIN_PASSWORD environment variable)")
     print("   Teacher : teacher / teacher123")
     print("   Student : student / student123")
     print("=" * 60)
