@@ -1,5 +1,6 @@
 # backend/config.py - SQLite Version
 import os
+import secrets
 from dotenv import load_dotenv
 from pathlib import Path
 
@@ -20,7 +21,7 @@ class Config:
     DB_PATH = os.getenv("DB_PATH", os.path.join(ROOT_DIR, "sgsits_timetable.db"))
     
     # JWT
-    SECRET_KEY = os.getenv("SECRET_KEY", "your-super-secret-key-for-sgsits-2024-32chars")
+    SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)  # set SECRET_KEY on the server; random per start if missing
     ALGORITHM = os.getenv("ALGORITHM", "HS256")
     ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30"))
     

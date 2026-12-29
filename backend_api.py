@@ -7,6 +7,8 @@ from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from pydantic import BaseModel
 from typing import Optional, Dict
 from contextlib import asynccontextmanager
+import os
+import secrets
 import sqlite3
 import hashlib
 from datetime import datetime, timedelta
@@ -24,7 +26,7 @@ from test_teachers_data import build_test_teacher_rows
 # CONFIG
 # ============================================================
 DB_PATH = "sgsits_timetable.db"
-SECRET_KEY = "your-secret-key-change-this-to-32-chars!!"
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)  # set SECRET_KEY on the server; random per start if missing
 ALGORITHM = "HS256"
 
 DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]

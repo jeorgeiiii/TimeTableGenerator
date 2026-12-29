@@ -10,9 +10,10 @@ import jwt
 import uvicorn
 from datetime import datetime, timedelta
 import os
+import secrets
 
 # ============ CONFIGURATION ============
-SECRET_KEY = "my-super-secret-key-2024-for-sgsits-timetable"
+SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_hex(32)  # set SECRET_KEY on the server; random per start if missing
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24 * 7  # 7 days
 
